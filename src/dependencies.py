@@ -14,10 +14,10 @@ def _extract_token(
     access_token: str | None,
     authorization: str | None,
 ) -> str | None:
-    if access_token:
-        return access_token
     if authorization and authorization.startswith("Bearer "):
         return authorization.removeprefix("Bearer ").strip()
+    if access_token:
+        return access_token
     return None
 
 

@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     base_url: str = "http://localhost:8000"
     database_url: str = "sqlite:///./qr_app.db"
-    secret_key: str = "dev-secret-change-in-prod"
+    secret_key: str = "dev-secret-key-change-in-production-32bytes"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24
 

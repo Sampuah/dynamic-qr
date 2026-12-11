@@ -1,14 +1,41 @@
 [project]
 name = "dynamic-qr"
 version = "0.1.0"
-requires-python = ">=3.13"
+description = "Dynamic QR Code Generator powered by FastAPI and SQLite"
+readme = "README.md"
+requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.165.2",
-    "jinja2>=3.1.6",
-    "pwdlib[argon2]>=0.4.2",
-    "pyjwt>=2.15.1",
-    "python-multipart>=0.0.34",
-    "segno>=1.6.6",
-    "sqlalchemy>=2.1.10",
-    "uvicorn[standard]>=0.56.0",
+    "fastapi>=0.115.0",
+    "jinja2>=3.1.4",
+    "pwdlib[argon2]>=0.2.1",
+    "pydantic-settings>=2.6.0",
+    "pyjwt>=2.10.0",
+    "python-multipart>=0.0.17",
+    "segno>=1.6.1",
+    "sqlalchemy>=2.0.36",
+    "uvicorn[standard]>=0.32.0",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "pyright>=1.1.390",
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+include = ["src", "tests"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

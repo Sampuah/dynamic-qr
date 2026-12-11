@@ -29,7 +29,6 @@ def test_user_isolation_prevents_cross_account_mutation(client: TestClient) -> N
     assert create_res.status_code == 201
     slug = create_res.json()["slug"]
 
-    # User B tidak boleh mengubah atau menghapus QR milik User A
     patch_res = client.patch(
         f"/api/qr/{slug}",
         json={"target_url": "https://evil.example.com"},
@@ -60,3 +59,39 @@ def test_qr_png_download_endpoint_returns_valid_image(client: TestClient) -> Non
     assert img_res.headers["content-type"] == "image/png"
     assert f'filename="qr-{slug}.png"' in img_res.headers["content-disposition"]
     assert img_res.content.startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_html_pages_and_static_assets(client: TestClient) -> None:
+    home_guest = client.get("/", follow_redirects=False)
+    assert home_guest.status_code == 200
+    assert "Dynamic QR Manager" in home_guest.text
+
+    dash_guest = client.get("/dashboard", follow_redirects=False)
+    assert dash_guest.status_code == 302
+    assert dash_guest.headers["location"] == "/"
+
+    inactive_res = client.get("/inactive")
+    assert inactive_res.status_code == 200
+    assert "Tautan QR Sedang Nonaktif" in inactive_res.text
+
+    js_res = client.get("/static/app.js")
+    assert js_res.status_code == 200
+    assert "initDashboardPage" in js_res.text
+
+    client.post(
+        "/api/auth/register",
+        json={"email": "ui@kafe.id", "password": "password123"},
+    )
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "ui@kafe.id", "password": "password123"},
+    )
+    assert login_res.status_code == 200
+
+    dash_auth = client.get("/dashboard", follow_redirects=False)
+    assert dash_auth.status_code == 200
+    assert "ui@kafe.id" in dash_auth.text
+
+    home_auth = client.get("/", follow_redirects=False)
+    assert home_auth.status_code == 302
+    assert home_auth.headers["location"] == "/dashboard"
